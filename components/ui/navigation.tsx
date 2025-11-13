@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils"
 const navItems = [
   { href: "/counter", label: "カウンター", icon: "📊" },
   { href: "/dashboard", label: "ダッシュボード", icon: "📈" },
-  { href: "/goal", label: "目標設定", icon: "🎯" },
+  { href: "/goal", label: "設定", icon: "🎯" },
 ]
 
 export function Navigation() {

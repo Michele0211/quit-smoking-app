@@ -20,7 +20,6 @@ import {
   formatDateJapanese,
   calculateDaysUntil,
   PRICE_PER_CIGARETTE,
-  DEFAULT_DAILY_CIGARETTES,
 } from "@/lib/utils"
 import { supabase } from "@/lib/supabase"
 
@@ -33,7 +32,7 @@ const DAYS_TO_DISPLAY = 7
 
 export default function DashboardPage() {
   const { userId } = useAuth()
-  const { goalDate, dailyTarget } = useGoalSettings()
+  const { goalDate, dailyTarget, pricePerCigarette } = useGoalSettings()
   const [data, setData] = React.useState<Array<{ date: string; count: number }>>([])
   const [loading, setLoading] = React.useState(true)
   const [error, setError] = React.useState<string | null>(null)
@@ -78,10 +77,8 @@ export default function DashboardPage() {
   }, [userId])
 
   const totalWeek = data.reduce((sum, d) => sum + d.count, 0)
-  const savedYen = Math.max(
-    0,
-    (DEFAULT_DAILY_CIGARETTES * DAYS_TO_DISPLAY - totalWeek) * PRICE_PER_CIGARETTE
-  )
+  const pricePerCig = pricePerCigarette ? Number(pricePerCigarette) : PRICE_PER_CIGARETTE
+  const consumedYen = totalWeek * pricePerCig
 
   // 目標設定日がグラフのデータ範囲内にあるかチェック
   const isGoalDateInRange =
@@ -134,11 +131,11 @@ export default function DashboardPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <Card>
             <CardHeader>
-              <CardTitle>節約金額（推定）</CardTitle>
+              <CardTitle>消費金額</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-4xl font-bold">¥{savedYen.toLocaleString()}</div>
-              <div className="text-sm text-muted-foreground mt-1">今週の減煙による節約</div>
+              <div className="text-4xl font-bold">¥{consumedYen.toLocaleString()}</div>
+              <div className="text-sm text-muted-foreground mt-1">今週の喫煙による消費金額</div>
             </CardContent>
           </Card>
 

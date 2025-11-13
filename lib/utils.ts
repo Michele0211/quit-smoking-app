@@ -60,19 +60,21 @@ export function calculateDaysUntil(dateStr: string): number | null {
 export const GOAL_STORAGE_KEYS = {
   goalDate: "quit_goal_date",
   dailyTarget: "quit_daily_target",
+  pricePerCigarette: "quit_price_per_cigarette",
 } as const
 
 /**
  * localStorageから目標設定を読み込む
- * @returns 目標達成日と1日の目標喫煙本数のオブジェクト、エラー時は空文字列を返す
+ * @returns 目標達成日、1日の目標喫煙本数、1本あたりの金額のオブジェクト、エラー時は空文字列またはデフォルト値を返す
  */
-export function loadGoalSettings(): { goalDate: string; dailyTarget: string } {
+export function loadGoalSettings(): { goalDate: string; dailyTarget: string; pricePerCigarette: string } {
   try {
     const goalDate = window.localStorage.getItem(GOAL_STORAGE_KEYS.goalDate) || ""
     const dailyTarget = window.localStorage.getItem(GOAL_STORAGE_KEYS.dailyTarget) || ""
-    return { goalDate, dailyTarget }
+    const pricePerCigarette = window.localStorage.getItem(GOAL_STORAGE_KEYS.pricePerCigarette) || String(PRICE_PER_CIGARETTE)
+    return { goalDate, dailyTarget, pricePerCigarette }
   } catch {
-    return { goalDate: "", dailyTarget: "" }
+    return { goalDate: "", dailyTarget: "", pricePerCigarette: String(PRICE_PER_CIGARETTE) }
   }
 }
 
@@ -80,12 +82,14 @@ export function loadGoalSettings(): { goalDate: string; dailyTarget: string } {
  * 目標設定をlocalStorageに保存する
  * @param goalDate - 目標達成日（YYYY-MM-DD形式）
  * @param dailyTarget - 1日の目標喫煙本数
+ * @param pricePerCigarette - 1本あたりの金額（円）
  * @returns 保存に成功した場合はtrue、失敗した場合はfalse
  */
-export function saveGoalSettings(goalDate: string, dailyTarget: string): boolean {
+export function saveGoalSettings(goalDate: string, dailyTarget: string, pricePerCigarette: string): boolean {
   try {
     window.localStorage.setItem(GOAL_STORAGE_KEYS.goalDate, goalDate)
     window.localStorage.setItem(GOAL_STORAGE_KEYS.dailyTarget, dailyTarget)
+    window.localStorage.setItem(GOAL_STORAGE_KEYS.pricePerCigarette, pricePerCigarette)
     return true
   } catch {
     return false
